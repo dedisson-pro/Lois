@@ -1,0 +1,13 @@
+---
+// English service pages: /en/voice-over/, /en/content-creation/, …
+import ServicePage from '../../components/ServicePage.astro';
+import { PATHS, SVC_KEYS } from '../../data/site';
+import type { SvcKey } from '../../data/site';
+
+export function getStaticPaths() {
+  return SVC_KEYS.map((svc) => ({ params: { slug: PATHS[svc].en.replace('/en/', '').replaceAll('/', '') }, props: { svc } }));
+}
+const { svc } = Astro.props as { svc: SvcKey };
+---
+
+<ServicePage lang="en" svc={svc} />

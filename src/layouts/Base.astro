@@ -1,0 +1,106 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { PATHS, SITE, UI, contactHref, curtainTitles, t } from '../data/site';
+import type { Lang, PageKey, SvcKey } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  title: string;
+  description: string;
+  /** label of the mobile booking bar */
+  bookLabel: string;
+  /** link of the mobile booking bar (defaults to the contact form) */
+  bookHref?: string;
+  jsonld?: object[];
+  noindex?: boolean;
+}
+
+const { lang, page, title, description, bookLabel, bookHref, jsonld = [], noindex = false } = Astro.props;
+const svc = page === 'home' ? undefined : (page as SvcKey);
+const alt = PATHS[page];
+const site = Astro.site ?? new URL('https://lois.vercel.app');
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(alt[lang]);
+const ogImage = abs(lang === 'fr' ? '/og-fr.jpg' : '/og-en.jpg');
+const mbarHref = bookHref ?? (page === 'home' ? '#contact' : contactHref(lang, svc));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="fr" href={abs(alt.fr)} />
+        <link rel="alternate" hreflang="en" href={abs(alt.en)} />
+        <link rel="alternate" hreflang="x-default" href={abs(alt.fr)} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LOÏS" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={lang === 'fr' ? 'LOÏS, voix-off, contenu, traduction, anglais et MC' : 'LOÏS, voice-over, content, translation, English and MC'} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_GB' : 'fr_FR'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#2B221D" />
+    <meta name="author" content={SITE.fullName} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" />
+    <link rel="preload" as="image" href="/img/studio-bg.jpg" />
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body>
+    <div id="curtain" class="intro" aria-hidden="true"><span class="cd i2"><i class="d d1"></i><i class="d d2"></i></span><b id="ctitle"></b></div>
+    <script is:inline>
+      /* Curtain mode, decided before the page paints:
+         first page of the visit = short intro, page reached from another page of the site = curtain lifts,
+         language switch, reload or reduced motion = no curtain. */
+      (function () {
+        var c = document.getElementById('curtain'), mode = 'intro', title = '';
+        try {
+          var s = sessionStorage, a = s.getItem('lois-curtain');
+          if (a !== null) { s.removeItem('lois-curtain'); mode = 'arrive'; title = a; }
+          else if (s.getItem('lois-pos') || s.getItem('lois-seen')) mode = '';
+          s.setItem('lois-seen', '1');
+        } catch (e) {}
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) mode = '';
+        c.className = mode;
+        if (title) document.getElementById('ctitle').textContent = title;
+        if (!mode) document.documentElement.classList.add('nc');
+      })();
+    </script>
+    <a class="skip" href="#main">{t(UI.skip, lang)}</a>
+
+    <Header lang={lang} page={page} alt={alt} />
+
+    <slot />
+
+    <Footer lang={lang} svc={svc} />
+
+    <div class="mbar" id="mbar"><a class="btn solid" id="mbar-btn" href={mbarHref}>{bookLabel}</a></div>
+    <div id="cur" aria-hidden="true"><span></span></div>
+
+    <script type="application/json" id="titles" set:html={JSON.stringify(curtainTitles())} />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

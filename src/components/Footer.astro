@@ -1,0 +1,41 @@
+---
+import { PATHS, SERVICE_NAMES, SITE, SVC_KEYS, UI, contactHref, home, t } from '../data/site';
+import type { Lang, SvcKey } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  /** on a service page, the contact link opens the form with that service selected */
+  svc?: SvcKey;
+}
+const { lang, svc } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="wall">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="big" href={PATHS.home[lang]} aria-label={t(UI.footerLogoLabel, lang)}><span aria-hidden="true">LO<span class="i2">I<i class="d d1"></i><i class="d d2"></i></span>S</span></a>
+      <button class="totop" type="button" id="totop">{t(UI.toTop, lang)}</button>
+    </div>
+    <div class="foot-cols">
+      <div>
+        <p class="eyebrow">Menu</p>
+        <a href={PATHS.home[lang]}>{t(UI.home, lang)}</a>
+        <a href={home(lang, 'work')}>{t(UI.work, lang)}</a>
+        <a href={home(lang, 'about')}>{t(UI.about, lang)}</a>
+        <a href={contactHref(lang, svc)}>{t(UI.contact, lang)}</a>
+      </div>
+      <div>
+        <p class="eyebrow">Services</p>
+        {SVC_KEYS.map((k) => <a href={PATHS[k][lang]}>{t(SERVICE_NAMES[k], lang)}</a>)}
+      </div>
+      <div>
+        <p class="eyebrow">{t(UI.footerWrite, lang)}</p>
+        <span style="user-select:all">{SITE.email}</span>
+        <a href={SITE.tiktok} target="_blank" rel="noopener">TikTok · {SITE.tiktokHandle} ↗</a>
+        <a href={SITE.facebook} target="_blank" rel="noopener">Facebook ↗</a>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>© {year} {SITE.fullName} · {SITE.city}, {SITE.country}</span><span>{t(UI.footerBilingual, lang)}</span></div>
+  </div>
+</footer>

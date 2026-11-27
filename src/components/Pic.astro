@@ -1,0 +1,40 @@
+---
+// A photo from src/assets/img, served as responsive WebP (several widths, the browser picks the right one).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/img/*.{jpg,jpeg,png}', { eager: true });
+
+interface Props {
+  /** file name in src/assets/img, e.g. "speak.jpg" */
+  name: string;
+  alt: string;
+  /** CSS width of the picture on screen, for the browser (see "sizes" on MDN) */
+  sizes: string;
+  widths?: number[];
+  /** CSS object-position, to keep her face in frame */
+  pos?: string;
+  /** above the fold: load right away */
+  eager?: boolean;
+  high?: boolean;
+  class?: string;
+}
+
+const { name, alt, sizes, widths = [400, 640, 900, 1200], pos, eager = false, high = false, class: cls } = Astro.props;
+const meta = files['../assets/img/' + name]?.default;
+if (!meta) throw new Error(`Image not found in src/assets/img: ${name}`);
+const ws = [...new Set([...widths.filter((w) => w < meta.width), meta.width])];
+---
+
+<Image
+  src={meta}
+  alt={alt}
+  widths={ws}
+  sizes={sizes}
+  quality={80}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding={eager ? 'auto' : 'async'}
+  fetchpriority={high ? 'high' : undefined}
+  style={pos ? `object-position:${pos}` : undefined}
+  class={cls}
+/>

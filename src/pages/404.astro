@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="fr" page="home" title="Page introuvable · LOÏS" description="Cette page n'existe pas ou a changé d'adresse." bookLabel="Réserver Loïs" bookHref="/#contact" noindex>
+  <main id="main">
+    <div class="svc-hero wall">
+      <div class="wrap">
+        <div class="svc-grid" style="grid-template-columns:1fr;min-height:52vh">
+          <div>
+            <div class="crumb">404</div>
+            <h1><span>Cette page</span> <span class="it">n'existe pas.</span></h1>
+            <p class="lede">Elle a peut-être changé d'adresse. <span lang="en">This page does not exist, or it has moved.</span></p>
+            <div class="cta-row"><a class="btn solid" href="/">Retour à l'accueil</a><a class="btn" href="/en/" lang="en">English home</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>

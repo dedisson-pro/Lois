@@ -1,0 +1,38 @@
+---
+import { PATHS, SERVICE_NAMES, SVC_KEYS, UI, home, contactHref, t } from '../data/site';
+import type { Lang, PageKey, SvcKey } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  /** the same page in French and in English */
+  alt: Record<Lang, string>;
+}
+const { lang, page, alt } = Astro.props;
+const svc = page === 'home' ? undefined : (page as SvcKey);
+---
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href={PATHS.home[lang]} aria-label="LOÏS"><span aria-hidden="true">LO<span class="logo-i">I<span class="d d1"></span><span class="d d2"></span></span>S</span></a>
+    <nav class="links" id="links" aria-label={lang === 'fr' ? 'Menu principal' : 'Main menu'}>
+      <a class:list={['l', { on: page === 'home' }]} href={PATHS.home[lang]}>{t(UI.home, lang)}</a>
+      <div class="dd l">
+        <a href={home(lang, 'services')} class:list={['dd-top', { on: !!svc }]}>{t(UI.servicesMenu, lang)}</a>
+        <div class="dd-menu">
+          {SVC_KEYS.map((k) => (
+            <a href={PATHS[k][lang]} class:list={[{ on: page === k }]} aria-current={page === k ? 'page' : undefined}>{t(SERVICE_NAMES[k], lang)}</a>
+          ))}
+        </div>
+      </div>
+      <a class="l" href={home(lang, 'work')}>{t(UI.work, lang)}</a>
+      <a class="l" href={home(lang, 'about')}>{t(UI.about, lang)}</a>
+      <a class="l nav-cta" href={contactHref(lang, svc)}>{t(UI.book, lang)}</a>
+      <div class="lang" role="group" aria-label={t(UI.langGroup, lang)}>
+        <a class="fr" href={alt.fr} hreflang="fr" lang="fr" aria-current={lang === 'fr' ? 'true' : undefined}>FR</a>
+        <a class="en" href={alt.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+      </div>
+    </nav>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="links">{t(UI.menu, lang)}</button>
+  </div>
+</header>

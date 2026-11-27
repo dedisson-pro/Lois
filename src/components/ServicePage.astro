@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from './Pic.astro';
+import { serviceByKey } from '../data/services';
+import { PATHS, SERVICE_NAMES, SITE, SVC_KEYS, UI, contactHref, home, t } from '../data/site';
+import type { Lang, SvcKey } from '../data/site';
+import peaks from '../data/peaks.json';
+
+interface Props {
+  lang: Lang;
+  svc: SvcKey;
+}
+const { lang, svc } = Astro.props;
+const S = serviceByKey(svc);
+const ex = S.examples;
+const contact = contactHref(lang, svc);
+const name = t(SERVICE_NAMES[svc], lang);
+const site = Astro.site ?? new URL('https://lois.vercel.app');
+const P = peaks as Record<string, number[]>;
+
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name,
+    description: t(S.lede, lang),
+    serviceType: name,
+    availableLanguage: ['fr', 'en'],
+    areaServed: { '@type': 'Country', name: "Côte d'Ivoire" },
+    provider: { '@type': 'Person', name: SITE.fullName, url: new URL(PATHS.home[lang], site).href },
+    url: new URL(PATHS[svc][lang], site).href,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t(UI.home, lang), item: new URL(PATHS.home[lang], site).href },
+      { '@type': 'ListItem', position: 2, name: t(UI.services, lang), item: new URL(home(lang, 'services'), site).href },
+      { '@type': 'ListItem', position: 3, name, item: new URL(PATHS[svc][lang], site).href },
+    ],
+  },
+];
+---
+
+<Base lang={lang} page={svc} title={t(S.meta.title, lang)} description={t(S.lede, lang)} bookLabel={t(S.cta, lang)} jsonld={jsonld}>
+  <main id="main">
+    <div class="svc-hero wall">
+      <div class="wrap">
+        <div class="svc-grid">
+          <div>
+            <div class="crumb"><a href={PATHS.home[lang]}>{t(UI.home, lang)}</a> / <a href={home(lang, 'services')}>{t(UI.services, lang)}</a> / <span>{name}</span></div>
+            <h1><span>{t(S.h1a, lang)}</span> <span class="it">{t(S.h1b, lang)}</span></h1>
+            <p class="lede">{t(S.lede, lang)}</p>
+            <div class="cta-row"><a class="btn solid" href={contact}>{t(S.cta, lang)}</a><span class="langtag" role="img" aria-label="FR, EN"><i></i>FR<i></i>EN</span></div>
+          </div>
+          <div class="svc-photo"><Pic name={S.photo.img} alt={t(S.photo.alt, lang)} pos={S.photo.pos} sizes="(max-width: 760px) 100vw, 300px" widths={[360, 600, 900]} eager high /></div>
+        </div>
+        <nav class="tabs" aria-label="Services">
+          {SVC_KEYS.map((k) => <a href={PATHS[k][lang]} aria-current={k === svc ? 'page' : undefined}>{t(SERVICE_NAMES[k], lang)}</a>)}
+        </nav>
+      </div>
+    </div>
+
+    <section><div class="wrap"><div class="sh"><div><p class="eyebrow">{t(UI.examples, lang)}</p><h2><span>{t(ex.h2a, lang)}</span> <span class="it">{t(ex.h2b, lang)}</span></h2></div><p>{t(ex.intro, lang)}</p></div>
+      {ex.demos && (
+        <div class="demos" id="demos">
+          {ex.demos.map((d) => (
+            <div class="demo" data-cursor={t(UI.listen, lang)} data-src={`/media/${d.src}.mp3`} data-peaks={JSON.stringify(P[d.src] ?? [])}><button class="pp" type="button" aria-label={t(UI.play, lang)} set:html={PLAY}></button><div class="info"><div class="top"><h3>{t(d.title, lang)}</h3><span class="pill">{t(d.pill, lang)}</span></div><canvas></canvas></div><time>{d.time}</time></div>
+          ))}
+        </div>
+      )}
+      {ex.videos && (
+        <div class="vids">
+          {ex.videos.map((v) => (
+            <figure class="card"><div class="media" data-cursor={t(UI.watch, lang)}><video src={`/media/${v.name}.mp4`} poster={`/img/${v.name}-poster.jpg`} playsinline preload="none"></video><button class="play" type="button">{t(UI.playWatch, lang)}</button></div><figcaption class="meta"><b>{t(v.title, lang)}</b><span>{v.tag}</span></figcaption></figure>
+          ))}
+        </div>
+      )}
+      {ex.pairs && (
+        <div class="pairs" id="pairs">
+          {ex.pairs.map((p) => (
+            <button class="pair" type="button"><span class="lg">FR</span><span class="tx"><span class="fr" lang="fr">{p.fr}</span><span class="en" lang="en">{p.en}</span></span></button>
+          ))}
+        </div>
+      )}
+      {ex.gallery && (
+        <div class="gal">
+          {ex.gallery.map((g) => (
+            <figure><Pic name={g.img} alt={t(g.alt, lang)} sizes="(max-width: 640px) 50vw, 400px" widths={[360, 600, 800]} /><figcaption>{t(g.cap, lang)}</figcaption></figure>
+          ))}
+        </div>
+      )}
+      {ex.refs && (
+        <ul class="refs">
+          {ex.refs.map((r) => <li><span class="yr">{r.yr}</span><b>{t(r.title, lang)}</b><span>{t(r.role, lang)}</span></li>)}
+        </ul>
+      )}
+    </div></section>
+
+    <section class="tint"><div class="wrap"><div class="sh"><div><p class="eyebrow">{t(UI.offersEyebrow, lang)}</p><h2><span>{t(S.offers.h2a, lang)}</span> <span class="it">{t(S.offers.h2b, lang)}</span></h2></div><p>{t(S.offers.intro, lang)}</p></div>
+      <div class={`offers c${S.offers.cols}`}>
+        {S.offers.items.map((o) => <div class="offer"><h3>{t(o.title, lang)}</h3><p>{t(o.text, lang)}</p>{o.for && <span class="for">{t(o.for, lang)}</span>}</div>)}
+      </div>
+    </div></section>
+
+    <section><div class="wrap"><div class="sh"><div><p class="eyebrow">{t(UI.process, lang)}</p><h2><span>{t(UI.howIt, lang)}</span> <span class="it">{t(UI.works, lang)}</span></h2></div></div>
+      <ol class="steps">
+        {S.steps.map((s) => <li><b>{t(s.title, lang)}</b><span>{t(s.text, lang)}</span></li>)}
+      </ol>
+    </div></section>
+
+    <section class="band"><div class="wrap">
+      <h2><span>{t(S.band.h2a, lang)}</span> <span class="it">{t(S.band.h2b, lang)}</span></h2>
+      <div class="band-act"><a class="btn" href={contact}>{t(S.cta, lang)}</a><a class="next" href={PATHS[S.next][lang]}><span>{t(UI.nextService, lang)}</span> <b>{t(SERVICE_NAMES[S.next], lang)} →</b></a></div>
+    </div></section>
+  </main>
+</Base>

@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from './Pic.astro';
+import { HOME } from '../data/home';
+import { ANCHORS, PATHS, SERVICE_NAMES, SITE, UI, t } from '../data/site';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const H = HOME;
+const site = Astro.site ?? new URL('https://lois.vercel.app');
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.fullName,
+  alternateName: 'LOÏS',
+  url: new URL(PATHS.home[lang], site).href,
+  image: new URL(lang === 'fr' ? '/og-fr.jpg' : '/og-en.jpg', site).href,
+  email: 'mailto:' + SITE.email,
+  description: t(H.meta.description, lang),
+  jobTitle: H.hero.roles[lang],
+  knowsLanguage: ['fr', 'en'],
+  address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: 'CI' },
+  worksFor: { '@type': 'Organization', name: "Speak Up Côte d'Ivoire" },
+  sameAs: [SITE.tiktok, SITE.facebook],
+};
+---
+
+<Base lang={lang} page="home" title={t(H.meta.title, lang)} description={t(H.meta.description, lang)} bookLabel={t(UI.bookLois, lang)} jsonld={[person]}>
+  <main id="main">
+    <div class="hero wall">
+      <div class="wrap">
+        <div>
+          <h1 aria-label="Loïs"><span>L</span><span>O</span><span class="i2">I<i class="d d1"></i><i class="d d2"></i></span><span>S</span></h1>
+          <p class="roles"><span class="it">{t(H.hero.is, lang)}</span> <span class="rot it" id="rot" data-roles={JSON.stringify(H.hero.roles[lang])}>{H.hero.roles[lang][0]}</span></p>
+          <p class="lede">{t(H.hero.lede, lang)}</p>
+          <div class="cta-row">
+            <a class="btn solid" href="#contact">{t(H.hero.cta, lang)}</a>
+            <a class="btn" href={PATHS['voix-off'][lang]}>{t(H.hero.listen, lang)}</a>
+          </div>
+        </div>
+        <div class="cutout">
+          <Pic name="portrait-cut.png" alt={t(H.hero.cutoutAlt, lang)} sizes="(max-width: 860px) 74vw, 440px" widths={[360, 560, 720, 900]} eager high />
+        </div>
+      </div>
+    </div>
+
+    <section id={ANCHORS.services[lang]}>
+      <div class="wrap">
+        <div class="sh">
+          <div><p class="eyebrow">{t(UI.services, lang)}</p><h2><span>{t(H.services.h2a, lang)}</span> <span class="it">{t(H.services.h2b, lang)}</span></h2></div>
+          <p>{t(H.services.intro, lang)}</p>
+        </div>
+        <div class="hats" id="hats">
+          {H.hats.map((h, i) => (
+            <a class:list={['hat', { active: i === 0 }]} href={PATHS[h.svc][lang]} data-cursor={t(UI.explore, lang)}>
+              <Pic name={h.img} alt="" sizes="(max-width: 860px) 80vw, 600px" pos={h.pos} />
+              <div class="in"><h3>{t(SERVICE_NAMES[h.svc], lang)}</h3>
+                <div class="more"><p>{t(h.text, lang)}</p><span class="go">{t(h.go, lang)}</span></div></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id={ANCHORS.work[lang]} class="tint">
+      <div class="wrap">
+        <div class="sh">
+          <div><p class="eyebrow">{t(UI.work, lang)}</p><h2><span>{t(H.work.h2a, lang)}</span> <span class="it">{t(H.work.h2b, lang)}</span></h2></div>
+          <div class="rail-ctrl"><button type="button" id="prev" aria-label={t(H.work.prev, lang)}>←</button><button type="button" id="next" aria-label={t(H.work.next, lang)}>→</button></div>
+        </div>
+      </div>
+      <div class="rail" id="rail">
+        <figure class="card"><a class="media fbreel" data-cursor={t(H.work.reel.cursor, lang)} href={SITE.reel} target="_blank" rel="noopener"><Pic name={H.work.reel.img} alt="" sizes="(max-width: 560px) 78vw, 300px" widths={[400, 640]} /><span class="play">{t(H.work.reel.play, lang)}</span></a><figcaption class="meta"><b>{t(H.work.reel.title, lang)}</b><span>{t(H.work.reel.tag, lang)}</span></figcaption></figure>
+        {H.rail.map((c) =>
+          c.video ? (
+            <figure class="card"><div class="media" data-cursor={t(UI.watch, lang)}><video src={`/media/${c.video}.mp4`} poster={`/img/${c.video}-poster.jpg`} playsinline preload="none"></video><button class="play" type="button">{t(UI.playWatch, lang)}</button></div><figcaption class="meta"><b>{t(c.title, lang)}</b><span>{t(c.tag, lang)}</span></figcaption></figure>
+          ) : (
+            <figure class="card"><div class="media"><Pic name={c.img!} alt={t(c.alt!, lang)} sizes="(max-width: 560px) 78vw, 300px" widths={[400, 640]} /></div><figcaption class="meta"><b>{t(c.title, lang)}</b><span>{t(c.tag, lang)}</span></figcaption></figure>
+          )
+        )}
+      </div>
+    </section>
+
+    <section class="about" id={ANCHORS.about[lang]}>
+      <div class="wrap">
+        <div class="about-img"><Pic name="laptop.jpg" alt={t(H.about.imgAlt, lang)} sizes="(max-width: 860px) 100vw, 480px" /></div>
+        <div>
+          <p class="eyebrow">{t(UI.about, lang)}</p>
+          <h2><span>{t(H.about.h2a, lang)}</span> <span class="it">{t(H.about.h2b, lang)}</span></h2>
+          <p>{t(H.about.text, lang)}</p>
+          <div class="facts">
+            {H.about.facts.map((f) => <div class="fact"><b>{f.value}{f.sup && <sup>{f.sup}</sup>}</b><span>{t(f.label, lang)}</span></div>)}
+          </div>
+          <ul class="tl">
+            {H.about.timeline.map((x) => <li><b>{t(x.title, lang)}</b><span>{t(x.when, lang)}</span></li>)}
+          </ul>
+          <a class="btn solid" id="cvbtn" href={SITE.cv} download="CV-Kouakou-Adeba-Lois.pdf" type="application/pdf">{t(H.about.cv, lang)}</a>
+          <p class="partners"><span class="eyebrow">{t(H.about.trusted, lang)}</span><span>{H.about.partners}<span>{t(H.about.fair, lang)}</span></span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote wall">
+      <div class="wrap quote-grid">
+        <div class="quote-img"><Pic name="mc.jpg" alt={t(H.quote.imgAlt, lang)} sizes="(max-width: 760px) 240px, 280px" widths={[280, 560]} /></div>
+        <blockquote>{t(H.quote.text, lang)}</blockquote>
+      </div>
+    </section>
+
+    <section class="contact" id={ANCHORS.contact[lang]}>
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">{t(UI.contact, lang)}</p>
+          <h2><span>{t(H.contact.h2a, lang)}</span> <span class="it">{t(H.contact.h2b, lang)}</span></h2>
+          <p style="color:var(--muted);max-width:40ch">{t(H.contact.intro, lang)}</p>
+          <div class="mail"><code id="mailaddr">{SITE.email}</code><button type="button" id="copy" data-done={t(H.contact.copied, lang)}>{t(H.contact.copy, lang)}</button></div>
+          <div class="socials">
+            <a href={SITE.tiktok} target="_blank" rel="noopener">TikTok · {SITE.tiktokHandle}</a>
+            <a href={SITE.facebook} target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+        <form id="form" novalidate data-email={SITE.email}>
+          <div>
+            <label style="margin-bottom:8px" id="need">{t(H.contact.need, lang)}</label>
+            <div class="chips" role="radiogroup" aria-labelledby="need">
+              {H.contact.chips.map((c, i) => (
+                <>
+                  <input type="radio" name="svc" id={c.id} value={c.svc} checked={i === 0} /><label for={c.id}>{t(c.label, lang)}</label>
+                </>
+              ))}
+            </div>
+          </div>
+          <div class="two">
+            <label><span>{t(H.contact.name, lang)}</span><input id="f-name" name="name" autocomplete="name" /></label>
+            <label><span>{t(H.contact.email, lang)}</span><input id="f-mail" name="email" type="email" autocomplete="email" /></label>
+          </div>
+          <label><span>{t(H.contact.date, lang)}</span><input id="f-date" name="date" type="date" /></label>
+          <label><span>{t(H.contact.project, lang)}</span><textarea id="f-msg" name="message" rows="4"></textarea></label>
+          <button class="btn solid" type="submit" style="justify-self:start">{t(H.contact.send, lang)}</button>
+          <p class="note" id="fnote" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</Base>

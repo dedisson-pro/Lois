@@ -1,0 +1,13 @@
+---
+// French service pages: /voix-off/, /creation-de-contenu/, …
+import ServicePage from '../components/ServicePage.astro';
+import { PATHS, SVC_KEYS } from '../data/site';
+import type { SvcKey } from '../data/site';
+
+export function getStaticPaths() {
+  return SVC_KEYS.map((svc) => ({ params: { slug: PATHS[svc].fr.replaceAll('/', '') }, props: { svc } }));
+}
+const { svc } = Astro.props as { svc: SvcKey };
+---
+
+<ServicePage lang="fr" svc={svc} />
