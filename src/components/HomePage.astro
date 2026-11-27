@@ -99,7 +99,7 @@ const person = {
             {H.about.timeline.map((x) => <li><b>{t(x.title, lang)}</b><span>{t(x.when, lang)}</span></li>)}
           </ul>
           <a class="btn solid" id="cvbtn" href={SITE.cv} download="CV-Kouakou-Adeba-Lois.pdf" type="application/pdf">{t(H.about.cv, lang)}</a>
-          <p class="partners"><span class="eyebrow">{t(H.about.trusted, lang)}</span><span>{H.about.partners}<span>{t(H.about.fair, lang)}</span></span></p>
+          <p class="partners"><span class="eyebrow">{t(H.about.trusted, lang)}</span><span>{H.about.partners.map((x) => <>{x.url ? <a href={x.url} target="_blank" rel="noopener">{x.name}</a> : x.name}{' · '}</>)}<span>{t(H.about.fair, lang)}</span></span></p>
         </div>
       </div>
     </section>

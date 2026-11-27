@@ -105,8 +105,8 @@ export const HOME = {
     h2a: { fr: 'Transmettre,', en: 'Teaching is' },
     h2b: { fr: "c'est son fil.", en: 'her thread.' },
     text: {
-      fr: "Diplômée en anglais et en Master de didactique anglaise, Loïs intervient dans la communication digitale, l'événementiel et la formation linguistique. Créative, organisée et polyvalente, elle tient avant tout à la transmission et à la gestion de projets.",
-      en: "English graduate, now completing a Master's in English teaching, Loïs works across digital communication, events and language training. Creative, organised and versatile, she cares most about passing things on and running projects well.",
+      fr: "Diplômée d'une licence d'anglais et en Master de didactique anglaise, Loïs intervient dans la communication digitale, l'événementiel et la formation linguistique. Créative, organisée et polyvalente, elle tient avant tout à la transmission et à la gestion de projets.",
+      en: "With a Bachelor's degree in English and now in a Master's in English teaching, Loïs works across digital communication, events and language training. Creative, organised and versatile, she cares most about passing things on and running projects well.",
     },
     facts: [
       { value: '2', label: { fr: 'langues de travail', en: 'working languages' } },
@@ -123,7 +123,13 @@ export const HOME = {
     ],
     cv: { fr: 'Télécharger le CV ↓', en: 'Download the CV ↓' },
     trusted: { fr: 'Ils lui ont fait confiance', en: 'They trusted her' },
-    partners: 'Speak Up CI · Oly Life CI · Edulog · ',
+    partners: [
+      { name: 'Speak Up CI' },
+      { name: 'Oly Life CI' },
+      { name: 'Edulog' },
+      { name: 'Benson English', url: 'https://bensonenglish.com/' },
+      { name: 'Institut Prospecteur Prophétique Monde' },
+    ] as { name: string; url?: string }[],
     fair: { fr: 'Salon des études en Malaisie', en: 'Malaysia Study Fair' },
   },
 
