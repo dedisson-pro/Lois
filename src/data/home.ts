@@ -128,7 +128,7 @@ export const HOME = {
       { name: 'Oly Life CI' },
       { name: 'Edulog' },
       { name: 'Benson English', url: 'https://bensonenglish.com/' },
-      { name: 'Institut Prospecteur Prophétique Monde' },
+      { name: 'Institut Prospecteur Prophitèque Monde' },
     ] as { name: string; url?: string }[],
     fair: { fr: 'Salon des études en Malaisie', en: 'Malaysia Study Fair' },
   },
